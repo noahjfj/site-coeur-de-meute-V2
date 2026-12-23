@@ -2428,3 +2428,19 @@ p { margin: 0 0 1em; }
 @keyframes xmas-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.75); } }
 @media (prefers-reduced-motion: reduce) { .xmas__snow, .xmas__date, .xmas__star { animation: none; } }
 .event-detail__date { font-size: 1.1rem; color: var(--rust-dark); }
+
+/* =========================================================
+   Accueil : vidéo de fin d'année
+   ========================================================= */
+.yearvid { position: relative; overflow: hidden; isolation: isolate; background: var(--cream); }
+.yearvid[hidden] { display: none; }
+.yearvid__blob-1 { position: absolute; z-index: -1; width: 300px; height: 210px; top: -80px; left: -90px; transform: rotate(-12deg); }
+.yearvid__blob-2 { position: absolute; z-index: -1; width: 260px; height: 200px; bottom: -70px; right: -60px; }
+.yearvid__inner { display: flex; align-items: center; justify-content: center; gap: clamp(28px, 6vw, 80px); flex-wrap: wrap; }
+.yearvid__text { flex: 1 1 320px; max-width: 520px; }
+.yearvid__kicker { font-size: .78rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--rust); margin: 0 0 10px; }
+.yearvid__title { font-family: var(--serif); font-weight: 700; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; margin: 0 0 14px; color: var(--ink); }
+.yearvid__wish { font-family: var(--serif); font-style: italic; font-size: 1.4rem; color: var(--rust); margin: 18px 0 4px; }
+.yearvid__sign { font-weight: 700; color: var(--ink); }
+.yearvid__frame { flex: 0 1 340px; width: min(340px, 82vw); padding: 10px; background: var(--white); border-radius: 26px; box-shadow: var(--shadow); }
+.yearvid__video { display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 18px; background: var(--cream); object-fit: cover; }

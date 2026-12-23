@@ -63,3 +63,12 @@ document.querySelectorAll('[data-event-end]').forEach((box) => {
   const days = Math.round((day(start) - day(Date.now())) / 86400000);
   out.textContent = Date.now() >= start ? 'C’est maintenant, venez nous voir !' : days === 0 ? 'C’est aujourd’hui !' : days === 1 ? 'C’est demain !' : `Plus que ${days} jours`;
 });
+
+// Vidéo de fin d'année : affichée seulement entre deux dates (aperçu possible avec ?apercu-video)
+document.querySelectorAll('[data-show-from]').forEach((box) => {
+  const now = Date.now();
+  const from = Date.parse(box.dataset.showFrom);
+  const until = box.dataset.showUntil ? Date.parse(box.dataset.showUntil) : Infinity;
+  const preview = new URLSearchParams(location.search).has('apercu-video');
+  box.hidden = !(preview || (now >= from && now <= until));
+});
