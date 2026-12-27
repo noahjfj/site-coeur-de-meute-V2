@@ -18,14 +18,14 @@
   var cle = (params.get('b') || window.location.hash.slice(1) || '').toLowerCase();
   var bon = BONS.hasOwnProperty(cle) ? BONS[cle] : null;
 
-  var scene = document.getElementById('scene');
-  var gift = document.getElementById('gift');
-  var montantEl = document.getElementById('montant');
-  var saveBtn = document.getElementById('btn-save');
-  var replayBtn = document.getElementById('replay');
-  var confettiBox = document.getElementById('confetti');
-  var stage = document.getElementById('stage');
-  var bonEl = document.getElementById('bon');
+  var scene = document.getElementById('cdm-scene');
+  var gift = document.getElementById('cdm-gift');
+  var montantEl = document.getElementById('cdm-montant');
+  var saveBtn = document.getElementById('cdm-btn-save');
+  var replayBtn = document.getElementById('cdm-replay');
+  var confettiBox = document.getElementById('cdm-confetti');
+  var stage = document.getElementById('cdm-stage');
+  var bonEl = document.getElementById('cdm-bon');
 
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var timers = [];
@@ -36,7 +36,7 @@
     saveBtn.setAttribute('download', 'bon-cadeau-coeur-de-meute-' + bon.montant + 'e.png');
   } else {
     // Lien incomplet : on garde le remerciement, sans montant.
-    document.querySelector('.bon__montant').hidden = true;
+    document.querySelector('.cdm-bon__montant').hidden = true;
     saveBtn.hidden = true;
   }
 
@@ -48,26 +48,26 @@
     gift.setAttribute('aria-hidden', 'true');
     if (navigator.vibrate) { try { navigator.vibrate(25); } catch (e) {} }
 
-    scene.classList.add('is-shaking');
+    scene.classList.add('cdm-is-shaking');
     later(function () {
-      scene.classList.remove('is-shaking');
-      scene.classList.add('is-untied');
+      scene.classList.remove('cdm-is-shaking');
+      scene.classList.add('cdm-is-untied');
     }, 560);
     later(function () {
-      scene.classList.add('is-open');
+      scene.classList.add('cdm-is-open');
       burst();
       if (navigator.vibrate) { try { navigator.vibrate([15, 40, 15]); } catch (e) {} }
     }, 1150);
     later(function () {
-      scene.classList.add('is-rising');
+      scene.classList.add('cdm-is-rising');
       if (bon) countUp(bon.montant);
     }, 1400);
     later(function () {
-      scene.classList.add('is-revealed');
+      scene.classList.add('cdm-is-revealed');
       stage.style.height = (bonEl.offsetHeight + 24) + 'px';
     }, 2100);
     later(function () {
-      scene.classList.add('is-done');
+      scene.classList.add('cdm-is-done');
       if (!reduce) burst(18);
     }, 3200);
   }
@@ -83,9 +83,9 @@
       if (p < 1) {
         requestAnimationFrame(step);
       } else {
-        montantEl.parentNode.classList.remove('montant-pop');
+        montantEl.parentNode.classList.remove('cdm-montant-pop');
         void montantEl.offsetWidth;
-        montantEl.parentNode.classList.add('montant-pop');
+        montantEl.parentNode.classList.add('cdm-montant-pop');
       }
     }
     requestAnimationFrame(step);
@@ -138,7 +138,7 @@
   function reset() {
     timers.forEach(clearTimeout);
     timers = [];
-    scene.classList.remove('is-shaking', 'is-untied', 'is-open', 'is-rising', 'is-revealed', 'is-done');
+    scene.classList.remove('cdm-is-shaking', 'cdm-is-untied', 'cdm-is-open', 'cdm-is-rising', 'cdm-is-revealed', 'cdm-is-done');
     montantEl.textContent = '0';
     stage.style.height = '';
     gift.removeAttribute('aria-hidden');
@@ -157,7 +157,7 @@
   function setHeight() {
     var h = window.innerHeight || 620;
     h = Math.max(520, Math.min(h, 900));
-    document.documentElement.style.setProperty('--app-h', h + 'px');
+    document.documentElement.style.setProperty('--cdm-app-h', h + 'px');
   }
   setHeight();
   window.addEventListener('resize', setHeight);
