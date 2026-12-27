@@ -24,6 +24,8 @@
   var saveBtn = document.getElementById('btn-save');
   var replayBtn = document.getElementById('replay');
   var confettiBox = document.getElementById('confetti');
+  var stage = document.getElementById('stage');
+  var bonEl = document.getElementById('bon');
 
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var timers = [];
@@ -60,7 +62,10 @@
       scene.classList.add('is-rising');
       if (bon) countUp(bon.montant);
     }, 1400);
-    later(function () { scene.classList.add('is-revealed'); }, 2100);
+    later(function () {
+      scene.classList.add('is-revealed');
+      stage.style.height = (bonEl.offsetHeight + 24) + 'px';
+    }, 2100);
     later(function () {
       scene.classList.add('is-done');
       if (!reduce) burst(18);
@@ -135,12 +140,28 @@
     timers = [];
     scene.classList.remove('is-shaking', 'is-untied', 'is-open', 'is-rising', 'is-revealed', 'is-done');
     montantEl.textContent = '0';
+    stage.style.height = '';
     gift.removeAttribute('aria-hidden');
     opened = false;
     window.scrollTo(0, 0);
   }
 
   gift.addEventListener('click', open);
+  gift.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+  });
+
+  /* Hauteur de l'écran mesurée en JavaScript (plus fiable que les unités vh
+     dans certaines applis et anciens iPhone). Plafonnée pour ne jamais
+     faire grandir une page affichée dans un cadre qui suit son contenu. */
+  function setHeight() {
+    var h = window.innerHeight || 620;
+    h = Math.max(520, Math.min(h, 900));
+    document.documentElement.style.setProperty('--app-h', h + 'px');
+  }
+  setHeight();
+  window.addEventListener('resize', setHeight);
+  window.addEventListener('orientationchange', setHeight);
   replayBtn.addEventListener('click', function () {
     reset();
     later(function () { gift.focus({ preventScroll: true }); }, 50);

@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/cadeau.css?v=20261227c">
+  <link rel="stylesheet" href="css/cadeau.css?v=20261227d">
 </head>
 <body>
   <main class="scene" id="scene">
@@ -53,7 +53,7 @@
       </article>
 
       <!-- Le paquet cadeau -->
-      <button class="gift" id="gift" type="button" aria-label="Ouvrir le cadeau">
+      <div class="gift" id="gift" role="button" tabindex="0" aria-label="Ouvrir le cadeau">
         <span class="gift__shadow"></span>
         <span class="gift__body">
           <span class="gift__ribbon-v"></span>
@@ -69,7 +69,7 @@
             <span class="gift__knot"></span>
           </span>
         </span>
-      </button>
+      </div>
     </div>
 
     <p class="hint" id="hint">Touchez le paquet pour l'ouvrir</p>
@@ -85,6 +85,6 @@
     <div class="confetti" id="confetti" aria-hidden="true"></div>
   </main>
 
-  <script src="js/cadeau.js?v=20261227c"></script>
+  <script src="js/cadeau.js?v=20261227d"></script>
 </body>
 </html>
