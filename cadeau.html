@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Une surprise de Cœur de Meute</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="description" content="Toute la meute vous remercie pour votre fidélité. Ouvrez votre cadeau !">
@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/cadeau.css?v=20261227">
+  <link rel="stylesheet" href="css/cadeau.css?v=20261227b">
 </head>
 <body>
   <main class="scene" id="scene">
@@ -30,7 +30,7 @@
     <span class="blob blob--brown scene__blob-4" aria-hidden="true"></span>
 
     <header class="intro" id="intro">
-      <p class="intro__kicker">Cœur de Meute</p>
+      <div class="intro__logo"><img src="assets/img/logo-coeur-de-meute.svg" alt="Cœur de Meute"></div>
       <h1 class="intro__title">Une petite surprise<br>rien que pour vous</h1>
     </header>
 
@@ -58,7 +58,6 @@
         <span class="gift__body">
           <span class="gift__ribbon-v"></span>
           <span class="gift__ribbon-h"></span>
-          <span class="gift__tag">Pour vous<br>&amp; votre chien</span>
         </span>
         <span class="gift__lid">
           <span class="gift__ribbon-v"></span>
@@ -76,14 +75,16 @@
     <p class="hint" id="hint">Touchez le paquet pour l'ouvrir</p>
 
     <div class="actions" id="actions">
-      <a class="btn" id="btn-save" href="#" download>Enregistrer mon bon</a>
-      <a class="btn btn--ghost" href="index.html">Découvrir le site</a>
+      <div class="actions__row">
+        <a class="btn" id="btn-save" href="#" download>Enregistrer</a>
+        <a class="btn btn--ghost" href="index.html">Voir le site</a>
+      </div>
       <button class="replay" id="replay" type="button">Rouvrir le cadeau</button>
     </div>
 
     <div class="confetti" id="confetti" aria-hidden="true"></div>
   </main>
 
-  <script src="js/cadeau.js?v=20261227"></script>
+  <script src="js/cadeau.js?v=20261227b"></script>
 </body>
 </html>
