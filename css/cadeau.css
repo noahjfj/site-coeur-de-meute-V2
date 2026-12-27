@@ -17,8 +17,16 @@
   --serif: "Libre Baskerville", Georgia, "Times New Roman", serif;
   --sans: "Open Sans", "Helvetica Neue", Arial, sans-serif;
 
-  --w: clamp(130px, min(50vw, 29svh), 215px);   /* largeur du paquet */
+  --w: 200px;   /* largeur du paquet (valeur sûre pour tous les navigateurs) */
   --ease-pop: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* Taille du paquet selon l'écran, seulement si le navigateur sait la calculer */
+@supports (width: clamp(1px, min(1vw, 1vh), 2px)) {
+  :root { --w: clamp(130px, min(50vw, 29vh), 215px); }
+}
+@supports (width: clamp(1px, min(1vw, 1svh), 2px)) {
+  :root { --w: clamp(130px, min(50vw, 29svh), 215px); }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -37,6 +45,7 @@ body {
 /* ---------- Scène ---------- */
 .scene {
   position: relative;
+  min-height: 560px;
   min-height: 100vh;
   min-height: 100svh;
   display: flex;
