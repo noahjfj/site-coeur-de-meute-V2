@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Une surprise de Cœur de Meute</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Toute la meute vous remercie pour votre fidélité. Ouvrez votre cadeau !">
+  <meta name="theme-color" content="#f7f3ee">
+
+  <!-- Aperçu du lien dans WhatsApp (le montant n'y apparaît pas) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="🎁 Une surprise vous attend !">
+  <meta property="og:description" content="Toute la meute de Cœur de Meute vous remercie pour votre fidélité. Ouvrez votre cadeau !">
+  <meta property="og:image" content="https://coeurdemeute.netlify.app/assets/img/cadeau-apercu.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/cadeau.css?v=20261227">
+</head>
+<body>
+  <main class="scene" id="scene">
+    <span class="blob blob--rust  scene__blob-1" aria-hidden="true"></span>
+    <span class="blob blob--sand  scene__blob-2" aria-hidden="true"></span>
+    <span class="blob blob--blue  scene__blob-3" aria-hidden="true"></span>
+    <span class="blob blob--brown scene__blob-4" aria-hidden="true"></span>
+
+    <header class="intro" id="intro">
+      <p class="intro__kicker">Cœur de Meute</p>
+      <h1 class="intro__title">Une petite surprise<br>rien que pour vous</h1>
+    </header>
+
+    <div class="stage" id="stage">
+      <div class="rays" aria-hidden="true"></div>
+
+      <!-- Le bon cadeau, caché dans le paquet -->
+      <article class="bon" id="bon" aria-live="polite">
+        <div class="bon__inner">
+          <div class="bon__logo"><img src="assets/img/logo-coeur-de-meute.svg" alt="Cœur de Meute"></div>
+          <p class="bon__kicker">Bon cadeau</p>
+          <p class="bon__montant"><span id="montant">0</span>&nbsp;€</p>
+          <p class="bon__merci">Merci pour votre fidélité&nbsp;!</p>
+          <p class="bon__texte">Toute la meute vous remercie de nous avoir confié votre compagnon cette année. Voici un petit cadeau pour son prochain séjour chez nous.</p>
+          <p class="bon__validite">Valable en 2027, lors du prochain séjour de votre chien.</p>
+          <p class="bon__signature">Elodie &amp; toute la meute
+            <svg class="patte" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="66" rx="22" ry="19"/><ellipse cx="22" cy="40" rx="9" ry="12"/><ellipse cx="40" cy="24" rx="9" ry="12"/><ellipse cx="60" cy="24" rx="9" ry="12"/><ellipse cx="78" cy="40" rx="9" ry="12"/></svg>
+          </p>
+        </div>
+      </article>
+
+      <!-- Le paquet cadeau -->
+      <button class="gift" id="gift" type="button" aria-label="Ouvrir le cadeau">
+        <span class="gift__shadow"></span>
+        <span class="gift__body">
+          <span class="gift__ribbon-v"></span>
+          <span class="gift__ribbon-h"></span>
+          <span class="gift__tag">Pour vous<br>&amp; votre chien</span>
+        </span>
+        <span class="gift__lid">
+          <span class="gift__ribbon-v"></span>
+          <span class="gift__bow">
+            <span class="gift__loop gift__loop--l"></span>
+            <span class="gift__loop gift__loop--r"></span>
+            <span class="gift__tail gift__tail--l"></span>
+            <span class="gift__tail gift__tail--r"></span>
+            <span class="gift__knot"></span>
+          </span>
+        </span>
+      </button>
+    </div>
+
+    <p class="hint" id="hint">Touchez le paquet pour l'ouvrir</p>
+
+    <div class="actions" id="actions">
+      <a class="btn" id="btn-save" href="#" download>Enregistrer mon bon</a>
+      <a class="btn btn--ghost" href="index.html">Découvrir le site</a>
+      <button class="replay" id="replay" type="button">Rouvrir le cadeau</button>
+    </div>
+
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+  </main>
+
+  <script src="js/cadeau.js?v=20261227"></script>
+</body>
+</html>
