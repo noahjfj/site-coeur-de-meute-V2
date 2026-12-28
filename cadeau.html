@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/cadeau.css?v=20261228b">
+  <link rel="stylesheet" href="css/cadeau.css?v=20261228c">
 </head>
 <body>
   <main class="cdm-scene" id="cdm-scene">
@@ -31,7 +31,8 @@
 
     <header class="cdm-intro" id="cdm-intro">
       <div class="cdm-intro__logo"><img src="assets/img/logo-coeur-de-meute.svg" alt="Cœur de Meute"></div>
-      <h1 class="cdm-intro__title">Une petite surprise<br>rien que pour vous</h1>
+      <p class="cdm-intro__merci">Pour vous remercier de votre fidélité,</p>
+      <h1 class="cdm-intro__title">Cœur de Meute a un petit cadeau pour vous</h1>
     </header>
 
     <div class="cdm-stage" id="cdm-stage">
@@ -61,11 +62,14 @@
 
       <!-- Le paquet cadeau -->
       <div class="cdm-gift" id="cdm-gift" role="button" tabindex="0" aria-label="Ouvrir le cadeau">
+        <span class="cdm-gift__halo"></span>
+        <span class="cdm-gift__halo cdm-gift__halo--2"></span>
         <span class="cdm-gift__shadow"></span>
         <span class="cdm-gift__body">
           <span class="cdm-gift__ribbon-v"></span>
           <span class="cdm-gift__ribbon-h"></span>
         </span>
+        <span class="cdm-gift__glow"></span>
         <span class="cdm-gift__lid">
           <span class="cdm-gift__ribbon-v"></span>
           <span class="cdm-gift__bow">
@@ -77,9 +81,16 @@
           </span>
         </span>
       </div>
+
+      <!-- petit doigt qui montre où toucher -->
+      <span class="cdm-finger" id="cdm-finger" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><path d="M26 6c-3 0-5 2.3-5 5.2v24.5l-4.6-4.2c-2.2-2-5.6-1.9-7.6.3-1.8 2-1.8 5 0 7l13.4 14.6c2.7 3 6.5 4.6 10.5 4.6h7.6C48.4 58 54 52.4 54 45.5V30.4c0-2.8-2.2-5-5-5-1.2 0-2.3.4-3.2 1.1-.6-2.3-2.7-4-5.2-4-1.4 0-2.6.5-3.6 1.4-.8-2-2.8-3.4-5.1-3.4-.8 0-1.6.2-2.3.5V11.2C29.6 8.3 28.4 6 26 6z" fill="#fff" stroke="#2f3a4a" stroke-width="3" stroke-linejoin="round"/></svg>
+      </span>
     </div>
 
-    <p class="cdm-hint" id="cdm-hint">Touchez le paquet pour l'ouvrir</p>
+    <p class="cdm-hint" id="cdm-hint"><span id="cdm-hint-text">Touchez le paquet pour l'ouvrir</span>
+      <span class="cdm-paws" aria-hidden="true"><i></i><i></i><i></i></span>
+    </p>
 
     <div class="cdm-actions" id="cdm-actions">
       <div class="cdm-actions__row">
@@ -92,6 +103,6 @@
     <div class="cdm-confetti" id="cdm-confetti" aria-hidden="true"></div>
   </main>
 
-  <script src="js/cadeau.js?v=20261228b"></script>
+  <script src="js/cadeau.js?v=20261228c"></script>
 </body>
 </html>

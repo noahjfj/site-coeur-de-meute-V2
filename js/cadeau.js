@@ -29,6 +29,8 @@
 
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var hint = document.getElementById('cdm-hint');
+  var hintText = document.getElementById('cdm-hint-text');
+  var paws = hint.querySelectorAll('.cdm-paws i');
   var bonInner = document.getElementById('cdm-bon-inner');
   var canvas = document.getElementById('cdm-scratch');
   var timers = [];
@@ -47,7 +49,7 @@
     saveBtn.hidden = true;
   }
 
-  function later(fn, ms) { timers.push(setTimeout(fn, reduce ? ms * 0.8 : ms)); }
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
   function buzz(p) { if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
 
   /* ---------- 1. Ouvrir le paquet en 3 taps ---------- */
@@ -57,10 +59,13 @@
     gift.classList.remove('cdm-tap-1', 'cdm-tap-2', 'cdm-tap-3');
     void gift.offsetWidth;                       // relance l'animation
     gift.classList.add('cdm-tap-' + taps);
+    gift.style.setProperty('--cdm-charge', String(taps));
+    scene.classList.add('cdm-has-tapped');
+    if (paws[taps - 1]) paws[taps - 1].classList.add('cdm-on');
     buzz(taps * 12);
     puff(6 + taps * 4);
     if (taps < 3) {
-      hint.textContent = HINTS[taps];
+      hintText.textContent = HINTS[taps];
       return;
     }
     open();
@@ -68,6 +73,7 @@
 
   function open() {
     opened = true;
+    scene.classList.remove('cdm-ready');
     gift.setAttribute('aria-hidden', 'true');
     scene.classList.add('cdm-is-untied');
     later(function () {
@@ -81,7 +87,7 @@
       stage.style.height = (bonEl.offsetHeight + 24) + 'px';
       if (bon) {
         setupScratch();
-        hint.textContent = 'Grattez la carte avec le doigt';
+        hintText.textContent = 'Grattez la carte avec le doigt';
         hint.classList.add('cdm-hint--scratch');
       } else {
         finish();
@@ -198,7 +204,6 @@
 
   /* petits cœurs qui montent doucement */
   function floatHearts() {
-    if (reduce) return;
     var n = 0;
     (function one() {
       if (!scene.classList.contains('cdm-is-done') || n++ > 14) return;
@@ -250,12 +255,10 @@
   ];
 
   function puff(count) {
-    if (reduce) return;
     burst(count, gift, 0.45);
   }
 
   function burst(count, from, power) {
-    if (reduce) return;
     count = count || 46;
     power = power || 1;
     var r = (from || gift).getBoundingClientRect();
@@ -293,10 +296,13 @@
   function reset() {
     timers.forEach(clearTimeout);
     timers = [];
-    scene.classList.remove('cdm-is-untied', 'cdm-is-open', 'cdm-is-rising', 'cdm-is-revealed', 'cdm-is-done');
-    gift.classList.remove('cdm-tap-1', 'cdm-tap-2', 'cdm-tap-3');
+    scene.classList.remove('cdm-is-untied', 'cdm-is-open', 'cdm-is-rising', 'cdm-is-revealed', 'cdm-is-done', 'cdm-has-tapped');
+    scene.classList.add('cdm-ready');
+    gift.classList.remove('cdm-tap-1', 'cdm-tap-2', 'cdm-tap-3', 'cdm-press');
+    gift.style.setProperty('--cdm-charge', '0');
+    for (var i = 0; i < paws.length; i++) paws[i].classList.remove('cdm-on');
     taps = 0; scratched = false; last = null; moves = 0;
-    hint.textContent = HINTS[0];
+    hintText.textContent = HINTS[0];
     hint.classList.remove('cdm-hint--scratch');
     canvas.classList.remove('cdm-gone');
     untilt();
@@ -307,6 +313,23 @@
   }
 
   gift.addEventListener('click', tap);
+
+  /* le paquet s'écrase un peu sous le doigt */
+  function press() { if (!opened) gift.classList.add('cdm-press'); }
+  function release() { gift.classList.remove('cdm-press'); }
+  gift.addEventListener('pointerdown', press);
+  gift.addEventListener('pointerup', release);
+  gift.addEventListener('pointerleave', release);
+  gift.addEventListener('pointercancel', release);
+
+  /* après chaque secousse, le paquet se remet à sautiller pour appeler le doigt */
+  gift.addEventListener('animationend', function (e) {
+    if (e.target !== gift || opened) return;
+    if (/^gift-shake/.test(e.animationName)) gift.classList.remove('cdm-tap-1', 'cdm-tap-2', 'cdm-tap-3');
+  });
+
+  /* l'arrivée (logo, phrase, paquet qui tombe) puis le paquet s'anime */
+  later(function () { if (!opened) scene.classList.add('cdm-ready'); }, 1900);
   gift.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); }
   });
