@@ -59,25 +59,34 @@ body {
 .cdm-scene__blob-1 { width: 220px; height: 150px; top: -95px;  left: -100px; transform: rotate(-12deg); }
 .cdm-scene__blob-2 { width: 150px; height: 100px; top: 38%;    left: -95px; opacity: .55; transform: rotate(18deg); }
 .cdm-scene__blob-3 { width: 200px; height: 160px; bottom: -105px; right: -95px; }
-.cdm-scene__blob-4 { width: 110px; height: 80px;  top: 22%; right: -70px; opacity: .8; transform: rotate(-20deg); }
+.cdm-scene__blob-4 { width: 110px; height: 80px;  top: 52%; right: -70px; opacity: .8; transform: rotate(-20deg); }
 
 /* ---------- Titre ---------- */
 .cdm-intro { position: relative; z-index: 2; transition: opacity .6s, transform .6s; }
 .cdm-intro__logo {
-  width: 64px; height: 64px;
-  margin: 0 auto 12px;
+  width: 112px; height: 112px;
+  margin: 0 auto 14px;
   display: grid; place-items: center;
   border-radius: 50%;
   background: var(--cdm-white);
   box-shadow: 0 0 0 3px var(--cdm-copper), 0 10px 20px -12px rgba(47,58,74,.5);
 }
-.cdm-intro__logo img { width: 48px; height: auto; }
+.cdm-intro__logo img { width: 88px; height: auto; }
+.cdm-intro__merci {
+  margin: 0 0 4px;
+  font-family: var(--cdm-serif);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--cdm-rust);
+}
 .cdm-intro__title {
   margin: 0;
   font-family: var(--cdm-serif);
   font-weight: 400;
-  font-size: clamp(1.45rem, 6.4vw, 2.3rem);
+  font-size: clamp(1.4rem, 6vw, 2.2rem);
   line-height: 1.25;
+  max-width: 15em;
+  margin-left: auto; margin-right: auto;
   color: var(--cdm-ink);
 }
 
@@ -124,7 +133,6 @@ body {
   outline: none;
   cursor: pointer;
   z-index: 3;
-  animation: gift-idle 3.2s ease-in-out 1s infinite;
   transition: transform .7s ease, opacity .7s ease;
 }
 .cdm-gift:focus-visible { outline: 3px solid var(--cdm-rust); outline-offset: 10px; border-radius: 12px; }
@@ -452,8 +460,8 @@ body {
 /* ---------- Petits écrans en hauteur ---------- */
 @media (max-height: 700px) {
   .cdm-scene { padding: 16px 16px 18px; }
-  .cdm-intro__logo { width: 52px; height: 52px; margin-bottom: 8px; }
-  .cdm-intro__logo img { width: 40px; }
+  .cdm-intro__logo { width: 84px; height: 84px; margin-bottom: 10px; }
+  .cdm-intro__logo img { width: 66px; }
   .cdm-bon { padding: 8px; }
   .cdm-bon__inner { padding: 14px 16px 14px; }
   .cdm-bon__logo { width: 56px; height: 56px; margin-bottom: 6px; }
@@ -467,11 +475,6 @@ body {
   .cdm-bon__texte { display: none; }
 }
 
-/* ---------- Moins d'animations si demandé ---------- */
-@media (prefers-reduced-motion: reduce) {
-  .cdm-gift, .cdm-hint, .cdm-is-open .cdm-rays { animation: none !important; }
-  .cdm-gift__lid, .cdm-gift__bow, .cdm-bon, .cdm-rays { transition-duration: .01s !important; }
-}
 
 
 /* =========================================================
@@ -605,17 +608,145 @@ body {
 .cdm-hint.cdm-hint--scratch { display: block !important; opacity: 1 !important; animation: hint 2.4s ease-in-out infinite !important; }
 .cdm-is-done .cdm-hint.cdm-hint--scratch { display: none !important; }
 
-/* ---------- Version douce si le téléphone réduit les animations ---------- */
+/* ---------- Si le téléphone demande moins d'animations ----------
+   On garde l'ouverture (courte et voulue par la personne),
+   on enlève seulement les rayons qui tournent. */
 @media (prefers-reduced-motion: reduce) {
-  .cdm-gift.cdm-tap-1, .cdm-gift.cdm-tap-2, .cdm-gift.cdm-tap-3 { animation: soft-pulse .4s ease; }
-  .cdm-is-open .cdm-gift__lid { animation: none; opacity: 0; transition: opacity .5s ease; }
-  .cdm-is-untied .cdm-gift__bow { transform: translateX(-50%); }
-  .cdm-sparkles i { animation: none; opacity: .7; transform: none; }
-  .cdm-beam { transform: none; transition: opacity .6s ease; }
-  .cdm-is-open .cdm-flash { animation: none; }
-  .cdm-bon { transform: translateY(-50%) !important; transition: opacity .7s ease !important; }
-  .cdm-is-rising .cdm-bon { opacity: 0; }
-  .cdm-is-revealed .cdm-bon { opacity: 1; }
-  .cdm-is-done .cdm-bon__inner::after { animation: none; }
+  .cdm-is-open .cdm-rays { animation: none; }
 }
-@keyframes soft-pulse { 50% { opacity: .75; } }
+
+
+/* =========================================================
+   Donner envie de toucher le paquet
+   ========================================================= */
+/* arrivée : le logo, la phrase, puis le paquet qui tombe */
+.cdm-intro__logo { animation: logo-in .8s var(--cdm-ease-pop) .1s both; }
+.cdm-intro__merci { animation: rise-in .7s ease .45s both; }
+.cdm-intro__title { animation: rise-in .7s ease .65s both; }
+.cdm-gift { --cdm-charge: 0; animation: gift-drop .9s var(--cdm-ease-pop) 1s both; scale: 1; transition: transform .7s ease, opacity .7s ease, scale .15s ease; }
+.cdm-hint { animation: rise-in .6s ease 1.7s both; }
+.cdm-ready .cdm-gift { animation: gift-idle 2.4s ease-in-out infinite; }
+.cdm-ready .cdm-hint { animation: hint 2.4s ease-in-out infinite; }
+.cdm-gift.cdm-press { scale: .93 .9; }
+.cdm-gift.cdm-tap-1 { animation: gift-shake-1 .45s ease-in-out; }
+.cdm-gift.cdm-tap-2 { animation: gift-shake-2 .55s ease-in-out; }
+.cdm-gift.cdm-tap-3 { animation: gift-shake-3 .45s ease-in-out; }
+
+@keyframes logo-in { from { opacity: 0; transform: scale(.5) rotate(-12deg); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(14px); } }
+@keyframes gift-drop {
+  0% { opacity: 0; transform: translateY(-120px) rotate(-6deg); }
+  60% { opacity: 1; transform: translateY(0) scale(1.08, .9); }
+  80% { transform: translateY(-10px) scale(.97, 1.04); }
+  100% { transform: none; }
+}
+@keyframes gift-idle {
+  0%, 52%, 100% { transform: translateY(0) rotate(0) scale(1); }
+  8%  { transform: translateY(0) scale(1.05, .94); }
+  18% { transform: translateY(-16px) rotate(-4deg) scale(.97, 1.04); }
+  28% { transform: translateY(0) rotate(3deg) scale(1.04, .96); }
+  36% { transform: translateY(-6px) rotate(-2deg); }
+  44% { transform: translateY(0) rotate(1deg); }
+}
+
+/* couvercle qui se soulève un peu, comme si quelque chose bougeait dedans */
+.cdm-gift__lid { transform: translateY(calc(var(--cdm-charge) * -5px)) rotate(calc(var(--cdm-charge) * -2.5deg)); }
+.cdm-ready .cdm-gift__lid { animation: lid-peek 2.4s ease-in-out infinite; }
+@keyframes lid-peek {
+  0%, 12%, 40%, 100% { translate: 0 0; rotate: 0deg; }
+  20% { translate: 0 -9px; rotate: -4deg; }
+  26% { translate: 0 -2px; rotate: 1deg; }
+  32% { translate: 0 -6px; rotate: -2deg; }
+}
+
+/* lumière chaude qui s'échappe sous le couvercle */
+.cdm-gift__glow {
+  left: 8%;
+  bottom: calc(var(--cdm-w) * .68);
+  width: calc(var(--cdm-w) * .94);
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff6df, rgba(255,226,170,.9) 45%, rgba(255,210,140,0));
+  box-shadow: 0 0 26px 10px rgba(255,214,150,.55);
+  height: calc(16px + var(--cdm-charge) * 7px);
+  opacity: .35;
+  z-index: 1;
+}
+.cdm-ready .cdm-gift__glow { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow {
+  0%, 12%, 44%, 100% { opacity: .35; }
+  20%, 32% { opacity: 1; }
+}
+
+/* ondes autour du paquet */
+.cdm-gift__halo {
+  left: 50%;
+  bottom: calc(var(--cdm-w) * .45);
+  width: calc(var(--cdm-w) * 1.25);
+  height: calc(var(--cdm-w) * 1.25);
+  margin: 0 0 calc(var(--cdm-w) * -.625) calc(var(--cdm-w) * -.625);
+  border-radius: 50%;
+  border: 3px solid var(--cdm-copper);
+  opacity: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.cdm-gift__halo--2 { border: 0; background: radial-gradient(closest-side, rgba(255,230,190,.9), rgba(255,230,190,0)); }
+.cdm-ready .cdm-gift__halo { animation: halo 2.4s ease-out infinite; }
+.cdm-ready .cdm-gift__halo--2 { animation: halo-soft 2.4s ease-in-out infinite; }
+@keyframes halo {
+  0% { opacity: .75; transform: scale(.55); }
+  70%, 100% { opacity: 0; transform: scale(1.35); }
+}
+@keyframes halo-soft {
+  0%, 100% { opacity: .35; transform: scale(.9); }
+  50% { opacity: .8; transform: scale(1.05); }
+}
+.cdm-is-untied .cdm-gift__halo { animation: none; opacity: 0; }
+
+/* petit doigt qui tapote le paquet */
+.cdm-finger {
+  position: absolute;
+  left: calc(50% + var(--cdm-w) * .16);
+  bottom: calc(14px + var(--cdm-w) * .02);
+  width: 56px; height: 56px;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 6px 8px rgba(47,58,74,.3));
+  transition: opacity .3s ease;
+}
+.cdm-finger svg { width: 100%; height: 100%; display: block; }
+.cdm-ready .cdm-finger { animation: finger 2.4s ease-in-out infinite; }
+.cdm-has-tapped .cdm-finger { animation: none; opacity: 0; }
+@keyframes finger {
+  0%   { opacity: 0; transform: translate(26px, 30px) rotate(-18deg); }
+  15%  { opacity: 1; transform: translate(8px, 10px) rotate(-18deg); }
+  25%  { transform: translate(0, 0) rotate(-18deg) scale(.88); }
+  35%  { transform: translate(8px, 10px) rotate(-18deg); }
+  45%  { transform: translate(0, 0) rotate(-18deg) scale(.88); }
+  55%  { opacity: 1; transform: translate(8px, 10px) rotate(-18deg); }
+  75%, 100% { opacity: 0; transform: translate(26px, 30px) rotate(-18deg); }
+}
+
+/* 3 pattes qui se remplissent à chaque toucher */
+.cdm-hint { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.cdm-paws { display: inline-flex; gap: 5px; }
+.cdm-paws i {
+  display: block; width: 16px; height: 16px;
+  background: var(--cdm-sand);
+  opacity: .55;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cellipse cx='50' cy='66' rx='22' ry='19'/%3E%3Cellipse cx='22' cy='40' rx='9' ry='12'/%3E%3Cellipse cx='40' cy='24' rx='9' ry='12'/%3E%3Cellipse cx='60' cy='24' rx='9' ry='12'/%3E%3Cellipse cx='78' cy='40' rx='9' ry='12'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cellipse cx='50' cy='66' rx='22' ry='19'/%3E%3Cellipse cx='22' cy='40' rx='9' ry='12'/%3E%3Cellipse cx='40' cy='24' rx='9' ry='12'/%3E%3Cellipse cx='60' cy='24' rx='9' ry='12'/%3E%3Cellipse cx='78' cy='40' rx='9' ry='12'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.cdm-paws i.cdm-on { background: var(--cdm-rust); opacity: 1; animation: paw-pop .4s var(--cdm-ease-pop); }
+@keyframes paw-pop { 50% { transform: scale(1.6); } }
+.cdm-hint--scratch .cdm-paws { display: none; }
+.cdm-hint.cdm-hint--scratch { display: flex !important; }
+
+@media (max-height: 720px) { :root { --cdm-w: 180px; } }
+@media (max-height: 640px), (max-width: 370px) { :root { --cdm-w: 165px; } }
+@media (max-width: 370px) {
+  .cdm-hint { font-size: .86rem; padding: 9px 14px; gap: 8px; white-space: nowrap; }
+  .cdm-paws i { width: 14px; height: 14px; }
+}
