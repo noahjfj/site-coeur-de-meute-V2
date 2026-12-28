@@ -465,12 +465,6 @@ body {
 
 /* ---------- Moins d'animations si demandé ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .cdm-gift, .cdm-hint, .cdm-gift__body::after {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 18%;
-  background: linear-gradient(180deg, rgba(47,30,22,.55), rgba(47,30,22,0));
-  opacity: 0; transition: opacity .4s ease;
-}
-.cdm-is-open .cdm-gift__body::after { opacity: 1; }
-.cdm-is-open .cdm-rays { animation: none !important; }
+  .cdm-gift, .cdm-hint, .cdm-is-open .cdm-rays { animation: none !important; }
   .cdm-gift__lid, .cdm-gift__bow, .cdm-bon, .cdm-rays { transition-duration: .01s !important; }
 }
