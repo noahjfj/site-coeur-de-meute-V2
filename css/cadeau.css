@@ -366,7 +366,11 @@ body {
 /* =========================================================
    Étapes de l'ouverture (classes posées par js/cadeau.js)
    ========================================================= */
-.cdm-is-shaking .cdm-gift { animation: gift-shake .55s ease-in-out; }
+.cdm-gift.cdm-tap-1 { animation: gift-shake-1 .45s ease-in-out; }
+.cdm-gift.cdm-tap-2 { animation: gift-shake-2 .55s ease-in-out; }
+.cdm-gift.cdm-tap-3 { animation: gift-shake-3 .45s ease-in-out; }
+.cdm-gift.cdm-tap-2 .cdm-gift__loop--l { transform: rotate(-40deg); }
+.cdm-gift.cdm-tap-2 .cdm-gift__loop--r { transform: rotate(40deg); }
 
 .cdm-is-untied .cdm-gift__bow { transform: translate(-50%, -150%) rotate(-24deg) scale(.6); opacity: 0; }
 .cdm-is-untied .cdm-gift__loop--l { transform: rotate(-70deg); }
@@ -377,7 +381,7 @@ body {
 .cdm-is-untied .cdm-hint { animation: none; opacity: 0; }
 .cdm-is-untied .cdm-intro { opacity: 0; transform: translateY(-14px); }
 
-.cdm-is-open .cdm-gift__lid { transform: translate(-46%, calc(var(--cdm-w) * -1.25)) rotate(-38deg); opacity: 0; }
+.cdm-is-open .cdm-gift__lid { animation: lid-fly 1.3s cubic-bezier(.25,.7,.45,1) forwards; }
 .cdm-gift__body::after {
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 18%;
   background: linear-gradient(180deg, rgba(47,30,22,.55), rgba(47,30,22,0));
@@ -388,8 +392,8 @@ body {
 
 .cdm-is-rising .cdm-bon {
   opacity: 1;
-  transform: translateY(-80%) scale(.42);
-  transition: transform .7s cubic-bezier(.2,.9,.3,1.2), opacity .2s ease;
+  transform: translateY(-88%) scale(.42) rotate(-6deg);
+  transition: transform .8s cubic-bezier(.2,.9,.3,1.25), opacity .2s ease;
 }
 
 .cdm-is-revealed .cdm-bon {
@@ -416,7 +420,7 @@ body {
   88% { transform: translateY(-6px) rotate(-1deg); }
   94% { transform: translateY(0) rotate(0); }
 }
-@keyframes gift-shake {
+@keyframes gift-shake-old {
   0%, 100% { transform: rotate(0) scale(1); }
   15% { transform: rotate(-7deg) scale(1.04, .96); }
   35% { transform: rotate(6deg) scale(.97, 1.03); }
@@ -468,3 +472,150 @@ body {
   .cdm-gift, .cdm-hint, .cdm-is-open .cdm-rays { animation: none !important; }
   .cdm-gift__lid, .cdm-gift__bow, .cdm-bon, .cdm-rays { transition-duration: .01s !important; }
 }
+
+
+/* =========================================================
+   Interactions : 3 taps, lumière, grattage, bon qui bouge
+   ========================================================= */
+@keyframes gift-shake-1 {
+  0%, 100% { transform: rotate(0) scale(1); }
+  30% { transform: rotate(-4deg) scale(1.03, .97); }
+  65% { transform: rotate(3deg); }
+}
+@keyframes gift-shake-2 {
+  0%, 100% { transform: rotate(0) scale(1); }
+  15% { transform: translateY(-10px) rotate(-8deg) scale(1.05, .95); }
+  40% { transform: translateY(0) rotate(7deg) scale(.96, 1.04); }
+  65% { transform: rotate(-5deg); }
+  85% { transform: rotate(3deg); }
+}
+@keyframes gift-shake-3 {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12, .86); }
+  70% { transform: translateY(-16px) scale(.94, 1.08); }
+  100% { transform: scale(1); }
+}
+@keyframes lid-fly {
+  0%   { transform: none; opacity: 1; }
+  30%  { transform: translate(-8%, calc(var(--cdm-w) * -.9)) rotate(-18deg); opacity: 1; }
+  100% { transform: translate(-150%, calc(var(--cdm-w) * 1.4)) rotate(-130deg); opacity: 0; }
+}
+
+/* petites étincelles autour du paquet */
+.cdm-sparkles { position: absolute; inset: 0; pointer-events: none; z-index: 4; transition: opacity .4s; }
+.cdm-sparkles i {
+  position: absolute; width: 14px; height: 14px;
+  background: var(--cdm-copper);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: twinkle 2.6s ease-in-out infinite;
+  opacity: 0;
+}
+.cdm-sparkles i:nth-child(1) { left: 18%; top: 22%; animation-delay: 0s; }
+.cdm-sparkles i:nth-child(2) { left: 78%; top: 18%; animation-delay: .5s; width: 10px; height: 10px; background: var(--cdm-sand); }
+.cdm-sparkles i:nth-child(3) { left: 85%; top: 58%; animation-delay: 1.1s; }
+.cdm-sparkles i:nth-child(4) { left: 10%; top: 62%; animation-delay: 1.6s; width: 10px; height: 10px; background: var(--cdm-blue); }
+.cdm-sparkles i:nth-child(5) { left: 30%; top: 4%; animation-delay: 2s; width: 8px; height: 8px; }
+.cdm-sparkles i:nth-child(6) { left: 66%; top: 2%; animation-delay: .9s; width: 9px; height: 9px; background: var(--cdm-rust); }
+@keyframes twinkle {
+  0%, 100% { opacity: 0; transform: scale(.3) rotate(0); }
+  50% { opacity: 1; transform: scale(1) rotate(45deg); }
+}
+.cdm-is-open .cdm-sparkles { opacity: 0; }
+
+/* rayon de lumière qui sort de la boîte */
+.cdm-beam {
+  position: absolute;
+  left: 50%;
+  bottom: calc(14px + var(--cdm-w) * .7);
+  width: calc(var(--cdm-w) * 1.5);
+  height: calc(var(--cdm-w) * 2.2);
+  margin-left: calc(var(--cdm-w) * -.75);
+  background: linear-gradient(to top, rgba(255,236,200,.95), rgba(255,236,200,.35) 55%, rgba(255,236,200,0));
+  clip-path: polygon(30% 100%, 70% 100%, 100% 0, 0 0);
+  transform-origin: 50% 100%;
+  transform: scaleY(0);
+  opacity: 0;
+  z-index: 2;
+  pointer-events: none;
+  transition: transform .5s cubic-bezier(.2,.9,.3,1), opacity .4s ease;
+}
+.cdm-is-open .cdm-beam { transform: scaleY(1); opacity: 1; }
+.cdm-is-revealed .cdm-beam { opacity: 0; transition: opacity .8s ease; }
+
+/* éclair blanc à l'ouverture */
+.cdm-flash {
+  position: absolute;
+  left: 50%;
+  bottom: calc(14px + var(--cdm-w) * .5);
+  width: calc(var(--cdm-w) * 2.4);
+  height: calc(var(--cdm-w) * 2.4);
+  margin: 0 0 calc(var(--cdm-w) * -1.2) calc(var(--cdm-w) * -1.2);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 25%, rgba(255,255,255,0) 70%);
+  opacity: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.cdm-is-open .cdm-flash { animation: flash .7s ease-out; }
+@keyframes flash {
+  0% { opacity: 0; transform: scale(.2); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+
+/* zone à gratter */
+.cdm-bon__gratter { position: relative; margin: 2px auto 4px; width: 78%; }
+.cdm-bon__gratter .cdm-bon__montant { margin: 0; }
+.cdm-scratch {
+  position: absolute;
+  inset: -4px -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 8px);
+  border-radius: 12px;
+  touch-action: none;
+  cursor: grab;
+  transition: opacity .6s ease;
+}
+.cdm-scratch.cdm-gone { opacity: 0; pointer-events: none; }
+
+/* reflet qui suit le doigt */
+.cdm-bon { perspective: 900px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.cdm-bon__inner { overflow: hidden; transform-style: preserve-3d; transition: transform .25s ease-out; will-change: transform; }
+.cdm-bon__glare {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: radial-gradient(circle at var(--cdm-gx, 30%) var(--cdm-gy, 20%), rgba(255,255,255,.55), rgba(255,255,255,0) 45%);
+  opacity: 0; transition: opacity .3s;
+  mix-blend-mode: soft-light;
+}
+.cdm-is-done .cdm-bon__glare { opacity: 1; }
+.cdm-bon__inner::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; z-index: 3;
+  background: linear-gradient(105deg, rgba(255,255,255,0), rgba(255,255,255,.75), rgba(255,255,255,0));
+  transform: translateX(-160%) skewX(-12deg);
+  pointer-events: none;
+}
+.cdm-is-done .cdm-bon__inner::after { animation: shine 1.2s ease .2s 1; }
+@keyframes shine { to { transform: translateX(330%) skewX(-12deg); } }
+
+/* petits cœurs qui montent après la découverte */
+.cdm-float { position: fixed; bottom: -30px; z-index: 1; pointer-events: none; width: 18px; height: 18px; }
+.cdm-float svg { width: 100%; height: 100%; display: block; }
+
+/* le texte d'aide sert aussi pendant le grattage */
+.cdm-hint.cdm-hint--scratch { display: block !important; opacity: 1 !important; animation: hint 2.4s ease-in-out infinite !important; }
+.cdm-is-done .cdm-hint.cdm-hint--scratch { display: none !important; }
+
+/* ---------- Version douce si le téléphone réduit les animations ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .cdm-gift.cdm-tap-1, .cdm-gift.cdm-tap-2, .cdm-gift.cdm-tap-3 { animation: soft-pulse .4s ease; }
+  .cdm-is-open .cdm-gift__lid { animation: none; opacity: 0; transition: opacity .5s ease; }
+  .cdm-is-untied .cdm-gift__bow { transform: translateX(-50%); }
+  .cdm-sparkles i { animation: none; opacity: .7; transform: none; }
+  .cdm-beam { transform: none; transition: opacity .6s ease; }
+  .cdm-is-open .cdm-flash { animation: none; }
+  .cdm-bon { transform: translateY(-50%) !important; transition: opacity .7s ease !important; }
+  .cdm-is-rising .cdm-bon { opacity: 0; }
+  .cdm-is-revealed .cdm-bon { opacity: 1; }
+  .cdm-is-done .cdm-bon__inner::after { animation: none; }
+}
+@keyframes soft-pulse { 50% { opacity: .75; } }
