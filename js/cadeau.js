@@ -28,48 +28,197 @@
   var bonEl = document.getElementById('cdm-bon');
 
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hint = document.getElementById('cdm-hint');
+  var bonInner = document.getElementById('cdm-bon-inner');
+  var canvas = document.getElementById('cdm-scratch');
   var timers = [];
+  var taps = 0;
   var opened = false;
+  var scratched = false;
+  var HINTS = ["Touchez le paquet pour l'ouvrir", 'Encore 2 fois !', 'Encore une fois !'];
 
   if (bon) {
     saveBtn.href = bon.image;
     saveBtn.setAttribute('download', 'bon-cadeau-coeur-de-meute-' + bon.montant + 'e.png');
+    montantEl.textContent = String(bon.montant);
   } else {
-    // Lien incomplet : on garde le remerciement, sans montant.
-    document.querySelector('.cdm-bon__montant').hidden = true;
+    // Lien incomplet : on garde le remerciement, sans montant ni grattage.
+    document.getElementById('cdm-gratter').hidden = true;
     saveBtn.hidden = true;
   }
 
-  function later(fn, ms) { timers.push(setTimeout(fn, reduce ? Math.min(ms, 60) : ms)); }
+  function later(fn, ms) { timers.push(setTimeout(fn, reduce ? ms * 0.8 : ms)); }
+  function buzz(p) { if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
+
+  /* ---------- 1. Ouvrir le paquet en 3 taps ---------- */
+  function tap() {
+    if (opened) return;
+    taps += 1;
+    gift.classList.remove('cdm-tap-1', 'cdm-tap-2', 'cdm-tap-3');
+    void gift.offsetWidth;                       // relance l'animation
+    gift.classList.add('cdm-tap-' + taps);
+    buzz(taps * 12);
+    puff(6 + taps * 4);
+    if (taps < 3) {
+      hint.textContent = HINTS[taps];
+      return;
+    }
+    open();
+  }
 
   function open() {
-    if (opened) return;
     opened = true;
     gift.setAttribute('aria-hidden', 'true');
-    if (navigator.vibrate) { try { navigator.vibrate(25); } catch (e) {} }
-
-    scene.classList.add('cdm-is-shaking');
-    later(function () {
-      scene.classList.remove('cdm-is-shaking');
-      scene.classList.add('cdm-is-untied');
-    }, 560);
+    scene.classList.add('cdm-is-untied');
     later(function () {
       scene.classList.add('cdm-is-open');
-      burst();
-      if (navigator.vibrate) { try { navigator.vibrate([15, 40, 15]); } catch (e) {} }
-    }, 1150);
-    later(function () {
-      scene.classList.add('cdm-is-rising');
-      if (bon) countUp(bon.montant);
-    }, 1400);
+      burst(46);
+      buzz([20, 40, 30]);
+    }, 420);
+    later(function () { scene.classList.add('cdm-is-rising'); }, 750);
     later(function () {
       scene.classList.add('cdm-is-revealed');
       stage.style.height = (bonEl.offsetHeight + 24) + 'px';
-    }, 2100);
-    later(function () {
-      scene.classList.add('cdm-is-done');
-      if (!reduce) burst(18);
-    }, 3200);
+      if (bon) {
+        setupScratch();
+        hint.textContent = 'Grattez la carte avec le doigt';
+        hint.classList.add('cdm-hint--scratch');
+      } else {
+        finish();
+      }
+    }, 1500);
+  }
+
+  /* ---------- 2. Gratter pour découvrir le montant ---------- */
+  var ctx, dpr, last = null, moves = 0;
+  function setupScratch() {
+    // offsetWidth : la vraie taille, même si la carte est encore en train de grandir
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(canvas.offsetWidth * dpr);
+    canvas.height = Math.round(canvas.offsetHeight * dpr);
+    ctx = canvas.getContext('2d');
+    var w = canvas.width, h = canvas.height;
+    var g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, '#c9a98a'); g.addColorStop(.5, '#e2cbb4'); g.addColorStop(1, '#c98a62');
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    // petites pattes claires
+    ctx.fillStyle = 'rgba(255,255,255,.22)';
+    for (var y = 10 * dpr; y < h; y += 26 * dpr) {
+      for (var x = ((y / dpr) % 52 ? 22 : 8) * dpr; x < w; x += 34 * dpr) paw(x, y, 5 * dpr);
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '600 ' + Math.round(15 * dpr) + 'px "Open Sans", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Grattez ici', w / 2, h / 2);
+    canvas.classList.remove('cdm-gone');
+
+    canvas.addEventListener('pointerdown', down);
+    canvas.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  }
+  function paw(x, y, s) {
+    ctx.beginPath(); ctx.ellipse(x, y + s * .5, s * .9, s * .75, 0, 0, Math.PI * 2); ctx.fill();
+    [[-1, -.5], [-.4, -1.1], [.4, -1.1], [1, -.5]].forEach(function (d) {
+      ctx.beginPath(); ctx.ellipse(x + d[0] * s, y + d[1] * s, s * .32, s * .42, 0, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+  function pos(e) {
+    var r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height };
+  }
+  function down(e) {
+    if (scratched) return;
+    e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    last = pos(e);
+    scratchAt(last, last);
+  }
+  function move(e) {
+    if (!last || scratched) return;
+    e.preventDefault();
+    var p = pos(e);
+    scratchAt(last, p);
+    last = p;
+    if (++moves % 6 === 0) check();
+  }
+  function up() { if (last) { last = null; check(); } }
+  function scratchAt(a, b) {
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 34 * dpr;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x + .1, b.y); ctx.stroke();
+  }
+  function check() {
+    if (scratched) return;
+    var w = canvas.width, h = canvas.height, step = Math.max(4, Math.round(8 * dpr));
+    var data = ctx.getImageData(0, 0, w, h).data, clear = 0, total = 0;
+    for (var y = 0; y < h; y += step) {
+      for (var x = 0; x < w; x += step) { total++; if (data[(y * w + x) * 4 + 3] < 40) clear++; }
+    }
+    if (clear / total > 0.45) reveal();
+  }
+  function reveal() {
+    scratched = true;
+    canvas.classList.add('cdm-gone');
+    montantEl.parentNode.classList.remove('cdm-montant-pop');
+    void montantEl.offsetWidth;
+    montantEl.parentNode.classList.add('cdm-montant-pop');
+    buzz([30, 50, 30, 50, 60]);
+    burst(60, bonEl);
+    later(finish, 500);
+  }
+
+  function finish() {
+    scene.classList.add('cdm-is-done');
+    hint.classList.remove('cdm-hint--scratch');
+    later(function () { burst(24); }, 400);
+    floatHearts();
+  }
+
+  /* ---------- 3. Le bon bouge et brille sous le doigt ---------- */
+  function tilt(e) {
+    if (reduce || !scene.classList.contains('cdm-is-done')) return;
+    var r = bonInner.getBoundingClientRect();
+    var px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+    px = Math.max(0, Math.min(1, px)); py = Math.max(0, Math.min(1, py));
+    bonInner.style.transform = 'rotateX(' + ((.5 - py) * 16).toFixed(2) + 'deg) rotateY(' + ((px - .5) * 18).toFixed(2) + 'deg)';
+    bonInner.style.setProperty('--cdm-gx', (px * 100).toFixed(1) + '%');
+    bonInner.style.setProperty('--cdm-gy', (py * 100).toFixed(1) + '%');
+  }
+  function untilt() { bonInner.style.transform = ''; }
+  bonEl.addEventListener('pointermove', tilt);
+  bonEl.addEventListener('pointerdown', tilt);
+  bonEl.addEventListener('pointerleave', untilt);
+  bonEl.addEventListener('pointerup', function (e) { if (e.pointerType !== 'mouse') untilt(); });
+
+  /* petits cœurs qui montent doucement */
+  function floatHearts() {
+    if (reduce) return;
+    var n = 0;
+    (function one() {
+      if (!scene.classList.contains('cdm-is-done') || n++ > 14) return;
+      var el = document.createElement('span');
+      el.className = 'cdm-float';
+      el.innerHTML = SHAPES[n % 2 ? 0 : 1];
+      el.style.left = (5 + Math.random() * 90) + '%';
+      el.style.color = COLORS[Math.floor(Math.random() * 4)];
+      var size = 12 + Math.random() * 14;
+      el.style.width = el.style.height = size + 'px';
+      document.body.appendChild(el);
+      var drift = (Math.random() * 2 - 1) * 60;
+      var a = el.animate([
+        { transform: 'translate(0,0) rotate(0)', opacity: 0 },
+        { opacity: .8, offset: .15 },
+        { transform: 'translate(' + drift + 'px,' + (-window.innerHeight - 60) + 'px) rotate(' + (drift / 2) + 'deg)', opacity: 0 }
+      ], { duration: 5200 + Math.random() * 2500, easing: 'ease-out', fill: 'forwards' });
+      a.onfinish = function () { el.remove(); };
+      timers.push(setTimeout(one, 450));
+    })();
   }
 
   function countUp(target) {
@@ -100,10 +249,16 @@
     '<svg viewBox="0 0 10 4"><rect width="10" height="4" rx="1.5" fill="currentColor"/></svg>'
   ];
 
-  function burst(count) {
+  function puff(count) {
+    if (reduce) return;
+    burst(count, gift, 0.45);
+  }
+
+  function burst(count, from, power) {
     if (reduce) return;
     count = count || 46;
-    var r = gift.getBoundingClientRect();
+    power = power || 1;
+    var r = (from || gift).getBoundingClientRect();
     var ox = r.left + r.width / 2;
     var oy = r.top + r.height * 0.35;
     if (!r.width) { ox = window.innerWidth / 2; oy = window.innerHeight / 2; }
@@ -119,10 +274,10 @@
       confettiBox.appendChild(el);
 
       var angle = (-90 + (Math.random() * 150 - 75)) * Math.PI / 180;
-      var speed = 160 + Math.random() * 260;
+      var speed = (160 + Math.random() * 260) * power;
       var dx = Math.cos(angle) * speed;
       var dy = Math.sin(angle) * speed;
-      var fall = 260 + Math.random() * 320;
+      var fall = (260 + Math.random() * 320) * power;
       var spin = (Math.random() * 2 - 1) * 540;
       var dur = 1600 + Math.random() * 1100;
 
@@ -138,17 +293,22 @@
   function reset() {
     timers.forEach(clearTimeout);
     timers = [];
-    scene.classList.remove('cdm-is-shaking', 'cdm-is-untied', 'cdm-is-open', 'cdm-is-rising', 'cdm-is-revealed', 'cdm-is-done');
-    montantEl.textContent = '0';
+    scene.classList.remove('cdm-is-untied', 'cdm-is-open', 'cdm-is-rising', 'cdm-is-revealed', 'cdm-is-done');
+    gift.classList.remove('cdm-tap-1', 'cdm-tap-2', 'cdm-tap-3');
+    taps = 0; scratched = false; last = null; moves = 0;
+    hint.textContent = HINTS[0];
+    hint.classList.remove('cdm-hint--scratch');
+    canvas.classList.remove('cdm-gone');
+    untilt();
     stage.style.height = '';
     gift.removeAttribute('aria-hidden');
     opened = false;
     window.scrollTo(0, 0);
   }
 
-  gift.addEventListener('click', open);
+  gift.addEventListener('click', tap);
   gift.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); }
   });
 
   /* Hauteur de l'écran mesurée en JavaScript (plus fiable que les unités vh

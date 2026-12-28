@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/cadeau.css?v=20261228a">
+  <link rel="stylesheet" href="css/cadeau.css?v=20261228b">
 </head>
 <body>
   <main class="cdm-scene" id="cdm-scene">
@@ -36,13 +36,20 @@
 
     <div class="cdm-stage" id="cdm-stage">
       <div class="cdm-rays" aria-hidden="true"></div>
+      <span class="cdm-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="cdm-beam" aria-hidden="true"></span>
+      <span class="cdm-flash" aria-hidden="true"></span>
 
       <!-- Le bon cadeau, caché dans le paquet -->
       <article class="cdm-bon" id="cdm-bon" aria-live="polite">
-        <div class="cdm-bon__inner">
+        <div class="cdm-bon__inner" id="cdm-bon-inner">
+          <span class="cdm-bon__glare" aria-hidden="true"></span>
           <div class="cdm-bon__logo"><img src="assets/img/logo-coeur-de-meute.svg" alt="Cœur de Meute"></div>
           <p class="cdm-bon__kicker">Bon cadeau</p>
-          <p class="cdm-bon__montant"><span id="cdm-montant">0</span>&nbsp;€</p>
+          <div class="cdm-bon__gratter" id="cdm-gratter">
+            <p class="cdm-bon__montant"><span id="cdm-montant">0</span>&nbsp;€</p>
+            <canvas class="cdm-scratch" id="cdm-scratch" aria-label="Grattez pour découvrir le montant"></canvas>
+          </div>
           <p class="cdm-bon__merci">Merci pour votre fidélité&nbsp;!</p>
           <p class="cdm-bon__texte">Toute la meute vous remercie de nous avoir confié votre compagnon cette année. Voici un petit cadeau pour son prochain séjour chez nous.</p>
           <p class="cdm-bon__validite">Valable en 2027, lors du prochain séjour de votre chien.</p>
@@ -85,6 +92,6 @@
     <div class="cdm-confetti" id="cdm-confetti" aria-hidden="true"></div>
   </main>
 
-  <script src="js/cadeau.js?v=20261228a"></script>
+  <script src="js/cadeau.js?v=20261228b"></script>
 </body>
 </html>
